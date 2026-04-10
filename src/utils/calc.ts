@@ -1,8 +1,8 @@
-import type { Mode, Settings, Tier, TierComputed } from '../types'
+import type { Mode, CalcSettings, Tier, TierComputed } from '../types'
 
 export function computeTierRow(
   tier: Tier,
-  settings: Settings,
+  settings: CalcSettings,
   mode: Mode,
 ): TierComputed {
   const { taxRate, overheadEurMonthly, hoursPerMonth, fxEurToUsd } = settings
@@ -28,7 +28,6 @@ export function computeTierRow(
   return {
     id: tier.id,
     label: tier.label,
-    emoji: tier.emoji,
     netEurMonthly: net,
     brutEurMonthly,
     brutEurHourly,

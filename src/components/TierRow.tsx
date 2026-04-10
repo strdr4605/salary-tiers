@@ -30,7 +30,7 @@ const BG_CLASSES: Record<ColType, string> = {
 }
 
 const COLS: ColDef[] = [
-  { key: 'label', header: 'Tier', fmt: (v, row) => `${row.emoji} ${v}`, editable: true, colType: 'label' },
+  { key: 'label', header: 'Tier', fmt: (v) => `${v}`, editable: true, colType: 'label' },
   { key: 'netEurMonthly', header: 'Net 💶/mo', fmt: (v) => formatEur(v as number), editable: true, colType: 'net' },
   { key: 'brutEurMonthly', header: 'Gross 💶/mo', fmt: (v) => formatEur(v as number), colType: 'gross' },
   { key: 'brutEurHourly', header: 'Gross 💶/hr', fmt: (v) => formatEur(v as number), colType: 'hourly' },

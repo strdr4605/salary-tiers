@@ -8,14 +8,14 @@ type FxState = {
 }
 
 const FALLBACK_RATE = 1.08
+const STORAGE_KEY = 'salary-tiers-fx'
 
-export function useFxRate(onUpdate?: (rate: number) => void) {
-  const [fxState, setFxState] = useLocalStorage<FxState>('salary-tiers-fx', {
+export function useFxRate() {
+  const [fxState, setFxState] = useLocalStorage<FxState>(STORAGE_KEY, {
     fxEurToUsd: FALLBACK_RATE,
     fxLastFetched: null,
     fxManualOverride: false,
   })
-
   const fetchingRef = useRef(false)
 
   const fetchRate = useCallback(async () => {
@@ -31,18 +31,12 @@ export function useFxRate(onUpdate?: (rate: number) => void) {
         fxLastFetched: Date.now(),
         fxManualOverride: false,
       })
-      onUpdate?.(rate)
     } catch {
-      setFxState((prev) => {
-        if (prev.fxManualOverride || prev.fxLastFetched === null) {
-          return { ...prev, fxManualOverride: true, fxEurToUsd: FALLBACK_RATE }
-        }
-        return prev
-      })
+      // If fetch fails, don't change fxManualOverride - keep previous state
     } finally {
       fetchingRef.current = false
     }
-  }, [setFxState, onUpdate])
+  }, [setFxState])
 
   const setManualRate = useCallback(
     (rate: number) => {
@@ -63,20 +57,26 @@ export function useFxRate(onUpdate?: (rate: number) => void) {
     fetchRate()
   }, [setFxState, fetchRate])
 
-  const mountedRef = useRef(false)
+  const refreshRate = useCallback(() => {
+    setFxState((prev) => ({
+      ...prev,
+      fxManualOverride: false,
+    }))
+    fetchRate()
+  }, [setFxState, fetchRate])
+
   useEffect(() => {
-    if (mountedRef.current) return
-    mountedRef.current = true
     if (!fxState.fxManualOverride && fxState.fxLastFetched === null) {
       fetchRate()
     }
-  }, [fxState.fxManualOverride, fxState.fxLastFetched, fetchRate])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return {
     fxEurToUsd: fxState.fxEurToUsd,
     fxLastFetched: fxState.fxLastFetched,
     fxManualOverride: fxState.fxManualOverride,
-    fetchRate,
+    fetchRate: refreshRate,
     setManualRate,
     clearOverride,
   }

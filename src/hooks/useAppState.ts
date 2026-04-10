@@ -2,6 +2,11 @@ import { useCallback } from 'react'
 import type { AppState, Mode, Settings, Tier } from '../types'
 import { useLocalStorage } from './useLocalStorage'
 
+type RawImport = {
+  tiers?: unknown
+  settings?: unknown
+}
+
 const STORAGE_KEY = 'salary-tiers-state'
 
 const defaultSettings: Settings = {
@@ -9,9 +14,6 @@ const defaultSettings: Settings = {
   taxRate: 0.07,
   overheadEurMonthly: 200,
   hoursPerMonth: 160,
-  fxEurToUsd: 1.08,
-  fxLastFetched: null,
-  fxManualOverride: false,
 }
 
 const defaultState: AppState = {
@@ -101,6 +103,42 @@ export function useAppState() {
     [setState],
   )
 
+  const importState = useCallback(
+    (raw: RawImport) => {
+      const tiers = Array.isArray(raw.tiers)
+        ? raw.tiers.map((t) => {
+            if (typeof t !== 'object' || t === null) return null
+            const tier = t as Record<string, unknown>
+            return {
+              id: typeof tier.id === 'string' ? tier.id : '',
+              label: typeof tier.label === 'string' ? tier.label : '',
+              netEurMonthly: typeof tier.netEurMonthly === 'number' ? tier.netEurMonthly : 0,
+            } satisfies Tier
+          }).filter((t): t is Tier => t !== null)
+        : []
+
+      const settings = raw.settings && typeof raw.settings === 'object'
+        ? raw.settings as Partial<Settings>
+        : {}
+
+      const validated: AppState = {
+        tiers,
+        settings: {
+          mode: settings.mode === 'b2b' || settings.mode === 'employee' ? settings.mode : 'b2b',
+          taxRate: typeof settings.taxRate === 'number' ? settings.taxRate : 0.07,
+          overheadEurMonthly: typeof settings.overheadEurMonthly === 'number' ? settings.overheadEurMonthly : 200,
+          hoursPerMonth: typeof settings.hoursPerMonth === 'number' ? settings.hoursPerMonth : 160,
+        },
+      }
+      setState(validated)
+    },
+    [setState],
+  )
+
+  const exportState = useCallback(() => {
+    return JSON.stringify(state)
+  }, [state])
+
   return {
     state,
     setMode,
@@ -109,5 +147,7 @@ export function useAppState() {
     updateTier,
     deleteTier,
     moveTier,
+    importState,
+    exportState,
   }
 }

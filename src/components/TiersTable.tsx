@@ -10,6 +10,7 @@ import { formatEur, formatUsd } from '../utils/format'
 type Props = {
   tiers: Tier[]
   settings: Settings
+  fxEurToUsd: number
   mode: Mode
   ghostRow: GhostRow | null
   onUpdateTier: (id: string, partial: Partial<Omit<Tier, 'id'>>) => void
@@ -143,7 +144,7 @@ function MobileSubTable({
                     className="w-20 rounded border border-gray-300 px-1 py-0.5 text-xs"
                   />
                 ) : (
-                  <span>{row.emoji} {row.label}</span>
+                  <span>{row.label}</span>
                 )}
               </td>
               <td className="px-2 py-1 text-sm">
@@ -186,14 +187,16 @@ function MobileSubTable({
 export function TiersTable({
   tiers,
   settings,
+  fxEurToUsd,
   mode,
   ghostRow,
   onUpdateTier,
   onDeleteTier,
   onSaveGhost,
 }: Props) {
+  const settingsWithFx = { ...settings, fxEurToUsd }
   const computedRows: TierComputed[] = tiers
-    .map((t) => computeTierRow(t, settings, mode))
+    .map((t) => computeTierRow(t, settingsWithFx, mode))
     .sort((a, b) => a.annualNetEur - b.annualNetEur)
 
   let allRows = computedRows

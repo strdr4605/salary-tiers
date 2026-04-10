@@ -1,4 +1,4 @@
-import type { Mode, Settings } from '../types'
+import type { Mode, CalcSettings } from '../types'
 
 export type OfferPeriod = 'monthly' | 'hourly' | 'yearly'
 
@@ -11,7 +11,7 @@ export type OfferInput = {
 
 export function normalizeOffer(
   offer: OfferInput,
-  settings: Settings,
+  settings: CalcSettings,
   mode: Mode,
 ): number {
   const { taxRate, overheadEurMonthly, hoursPerMonth, fxEurToUsd } = settings

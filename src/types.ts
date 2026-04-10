@@ -3,7 +3,6 @@ export type Mode = 'b2b' | 'employee'
 export type Tier = {
   id: string
   label: string
-  emoji: string
   netEurMonthly: number
 }
 
@@ -12,9 +11,10 @@ export type Settings = {
   taxRate: number
   overheadEurMonthly: number
   hoursPerMonth: number
+}
+
+export type CalcSettings = Settings & {
   fxEurToUsd: number
-  fxLastFetched: number | null
-  fxManualOverride: boolean
 }
 
 export type AppState = {
@@ -25,7 +25,6 @@ export type AppState = {
 export type TierComputed = {
   id: string
   label: string
-  emoji: string
   netEurMonthly: number
   brutEurMonthly: number
   brutEurHourly: number
@@ -40,7 +39,6 @@ export type TierComputed = {
 
 export type GhostRow = {
   label: string
-  emoji: string
   netEurMonthly: number
   brutEurMonthly: number
   brutEurHourly: number

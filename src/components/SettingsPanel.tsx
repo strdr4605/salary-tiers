@@ -1,6 +1,11 @@
 import { useState } from 'react'
 import type { Settings } from '../types'
 
+type RawImport = {
+  tiers?: unknown
+  settings?: unknown
+}
+
 type Props = {
   settings: Settings
   onUpdate: (partial: Partial<Settings>) => void
@@ -10,6 +15,8 @@ type Props = {
   onRefreshFx: () => void
   onSetManualFx: (rate: number) => void
   onClearOverride: () => void
+  onExport: () => string
+  onImport: (state: RawImport) => void
 }
 
 function timeAgo(timestamp: number): string {
@@ -32,9 +39,48 @@ export function SettingsPanel({
   onRefreshFx,
   onSetManualFx,
   onClearOverride,
+  onExport,
+  onImport,
 }: Props) {
   const [open, setOpen] = useState(false)
   const [fxInput, setFxInput] = useState(fxEurToUsd.toString())
+  const [importError, setImportError] = useState<string | null>(null)
+
+  const handleExport = () => {
+    const data = onExport()
+    const blob = new Blob([data], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'salary-tiers-data.json'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const handleImportClick = () => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = '.json'
+    input.onchange = (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0]
+      if (!file) return
+      const reader = new FileReader()
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target?.result as string) as RawImport
+          if (!parsed.tiers || !parsed.settings) {
+            throw new Error('Invalid format')
+          }
+          onImport(parsed)
+          setImportError(null)
+        } catch {
+          setImportError('Invalid file format')
+        }
+      }
+      reader.readAsText(file)
+    }
+    input.click()
+  }
 
   return (
     <div className="rounded-lg border border-gray-200 bg-white">
@@ -102,7 +148,7 @@ export function SettingsPanel({
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-xs text-gray-500">EUR→USD rate: </span>
-                <span className="text-sm font-medium">{fxEurToUsd.toFixed(4)}</span>
+                <span className="text-sm font-medium">{(fxEurToUsd ?? 1.08).toFixed(4)}</span>
                 {fxLastFetched && (
                   <span className="ml-2 text-xs text-gray-400">
                     {timeAgo(fxLastFetched)}
@@ -136,6 +182,7 @@ export function SettingsPanel({
                 onChange={(e) => {
                   if (e.target.checked) {
                     setFxInput(fxEurToUsd.toFixed(4))
+                    onSetManualFx(fxEurToUsd)
                   } else {
                     onClearOverride()
                   }
@@ -159,6 +206,28 @@ export function SettingsPanel({
                   className="block w-full rounded-md border border-gray-300 px-2 py-1 text-sm"
                 />
               </div>
+            )}
+          </div>
+
+          <div className="rounded-md bg-gray-50 p-3">
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={handleExport}
+                className="rounded border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100"
+              >
+                Export Data
+              </button>
+              <button
+                type="button"
+                onClick={handleImportClick}
+                className="rounded border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100"
+              >
+                Import Data
+              </button>
+            </div>
+            {importError && (
+              <p className="mt-1 text-xs text-red-500">{importError}</p>
             )}
           </div>
         </div>

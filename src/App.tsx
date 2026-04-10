@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState } from 'react'
 import type { GhostRow } from './types'
 import { useAppState } from './hooks/useAppState'
 import { useFxRate } from './hooks/useFxRate'
@@ -12,31 +12,19 @@ function generateId(): string {
 }
 
 export default function App() {
-  const { state, setMode, setSettings, addTier, updateTier, deleteTier } =
+  const { state, setMode, setSettings, addTier, updateTier, deleteTier, exportState, importState } =
     useAppState()
   const [ghostRow, setGhostRow] = useState<GhostRow | null>(null)
 
-  const handleFxUpdate = useCallback(
-    (rate: number) => {
-      setSettings({ fxEurToUsd: rate, fxLastFetched: Date.now(), fxManualOverride: false })
-    },
-    [setSettings],
-  )
-
   const { fxEurToUsd, fxLastFetched, fxManualOverride, fetchRate, setManualRate, clearOverride } =
-    useFxRate(handleFxUpdate)
+    useFxRate()
 
   const handleAddTier = () => {
     addTier({
       id: generateId(),
       label: 'New Tier',
-      emoji: '🔵',
       netEurMonthly: 0,
     })
-  }
-
-  const handleSettingsUpdate = (partial: Parameters<typeof setSettings>[0]) => {
-    setSettings(partial)
   }
 
   const handleSaveGhost = () => {
@@ -44,10 +32,13 @@ export default function App() {
     addTier({
       id: generateId(),
       label: ghostRow.label,
-      emoji: ghostRow.emoji,
       netEurMonthly: ghostRow.netEurMonthly,
     })
     setGhostRow(null)
+  }
+
+  const handleSettingsUpdate = (partial: Parameters<typeof setSettings>[0]) => {
+    setSettings(partial)
   }
 
   return (
@@ -59,7 +50,7 @@ export default function App() {
         </header>
 
         <SettingsPanel
-          settings={{ ...state.settings, fxEurToUsd }}
+          settings={state.settings}
           onUpdate={handleSettingsUpdate}
           fxEurToUsd={fxEurToUsd}
           fxLastFetched={fxLastFetched}
@@ -67,10 +58,13 @@ export default function App() {
           onRefreshFx={fetchRate}
           onSetManualFx={setManualRate}
           onClearOverride={clearOverride}
+          onExport={exportState}
+          onImport={importState}
         />
 
         <OfferChecker
-          settings={{ ...state.settings, fxEurToUsd }}
+          settings={state.settings}
+          fxEurToUsd={fxEurToUsd}
           mode={state.settings.mode}
           onGhostRow={setGhostRow}
         />
@@ -88,7 +82,8 @@ export default function App() {
 
         <TiersTable
           tiers={state.tiers}
-          settings={{ ...state.settings, fxEurToUsd }}
+          settings={state.settings}
+          fxEurToUsd={fxEurToUsd}
           mode={state.settings.mode}
           ghostRow={ghostRow}
           onUpdateTier={updateTier}

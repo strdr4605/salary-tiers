@@ -5,11 +5,12 @@ import { computeTierRow } from '../utils/calc'
 
 type Props = {
   settings: Settings
+  fxEurToUsd: number
   mode: Mode
   onGhostRow: (row: GhostRow | null) => void
 }
 
-export function OfferChecker({ settings, mode, onGhostRow }: Props) {
+export function OfferChecker({ settings, fxEurToUsd, mode, onGhostRow }: Props) {
   const [amount, setAmount] = useState('')
   const [currency, setCurrency] = useState<'EUR' | 'USD'>('EUR')
   const [type, setType] = useState<'net' | 'gross'>('gross')
@@ -23,17 +24,17 @@ export function OfferChecker({ settings, mode, onGhostRow }: Props) {
     if (isNaN(numAmount) || numAmount <= 0) return
 
     const offer = { amount: numAmount, currency, type, period }
-    const netEurMonthly = normalizeOffer(offer, settings, mode)
+    const settingsWithFx = { ...settings, fxEurToUsd }
+    const netEurMonthly = normalizeOffer(offer, settingsWithFx, mode)
 
     const ghost = computeTierRow(
-      { id: 'ghost', label: 'Your offer', emoji: '💼', netEurMonthly },
-      settings,
+      { id: 'ghost', label: 'Your offer', netEurMonthly },
+      settingsWithFx,
       mode,
     )
 
     onGhostRow({
       label: ghost.label,
-      emoji: ghost.emoji,
       netEurMonthly: ghost.netEurMonthly,
       brutEurMonthly: ghost.brutEurMonthly,
       brutEurHourly: ghost.brutEurHourly,
