@@ -27,11 +27,7 @@ export function normalizeOffer(
 
   let netEurMonthly: number
   if (offer.type === 'net') {
-    if (mode === 'b2b') {
-      netEurMonthly = grossEurMonthly - overheadEurMonthly
-    } else {
-      netEurMonthly = grossEurMonthly
-    }
+    netEurMonthly = grossEurMonthly
   } else {
     if (mode === 'b2b') {
       netEurMonthly = grossEurMonthly * (1 - taxRate) - overheadEurMonthly
