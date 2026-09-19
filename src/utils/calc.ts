@@ -13,7 +13,7 @@ export function computeTierRow(
   if (mode === 'b2b') {
     brutEurMonthly = (net + overheadEurMonthly) / (1 - taxRate)
   } else {
-    brutEurMonthly = net / (1 - taxRate)
+    brutEurMonthly = net
   }
 
   const brutEurHourly = brutEurMonthly / hoursPerMonth
