@@ -1,9 +1,19 @@
 export type Mode = 'b2b' | 'employee'
 
+export type OfferPeriod = 'monthly' | 'hourly' | 'yearly'
+
+export type OfferInput = {
+  amount: number
+  currency: 'EUR' | 'USD'
+  type: 'net' | 'gross'
+  period: OfferPeriod
+}
+
 export type Tier = {
   id: string
   label: string
   netEurMonthly: number
+  rawInput?: OfferInput
 }
 
 export type Settings = {
@@ -35,6 +45,7 @@ export type TierComputed = {
   netUsdMonthly: number
   brutUsdMonthly: number
   brutUsdHourly: number
+  rawInput?: OfferInput
 }
 
 export type GhostRow = {
@@ -49,4 +60,5 @@ export type GhostRow = {
   netUsdMonthly: number
   brutUsdMonthly: number
   brutUsdHourly: number
+  rawInput?: OfferInput
 }

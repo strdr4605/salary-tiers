@@ -38,5 +38,6 @@ export function computeTierRow(
     netUsdMonthly,
     brutUsdMonthly,
     brutUsdHourly,
+    rawInput: tier.rawInput,
   }
 }

@@ -33,6 +33,7 @@ export default function App() {
       id: generateId(),
       label: ghostRow.label,
       netEurMonthly: ghostRow.netEurMonthly,
+      rawInput: ghostRow.rawInput,
     })
     setGhostRow(null)
   }

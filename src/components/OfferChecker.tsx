@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import type { Settings, Mode, GhostRow } from '../types'
-import { normalizeOffer, type OfferPeriod } from '../utils/offer'
+import type { Settings, Mode, GhostRow, OfferInput, OfferPeriod } from '../types'
+import { normalizeOffer } from '../utils/offer'
 import { computeTierRow } from '../utils/calc'
+import { formatOfferLabel } from '../utils/format'
 
 type Props = {
   settings: Settings
@@ -23,12 +24,12 @@ export function OfferChecker({ settings, fxEurToUsd, mode, onGhostRow }: Props) 
     const numAmount = parseFloat(amount)
     if (isNaN(numAmount) || numAmount <= 0) return
 
-    const offer = { amount: numAmount, currency, type, period }
+    const offer: OfferInput = { amount: numAmount, currency, type, period }
     const settingsWithFx = { ...settings, fxEurToUsd }
     const netEurMonthly = normalizeOffer(offer, settingsWithFx, mode)
 
     const ghost = computeTierRow(
-      { id: 'ghost', label: 'Your offer', netEurMonthly },
+      { id: 'ghost', label: formatOfferLabel(offer), netEurMonthly, rawInput: offer },
       settingsWithFx,
       mode,
     )
@@ -45,6 +46,7 @@ export function OfferChecker({ settings, fxEurToUsd, mode, onGhostRow }: Props) 
       netUsdMonthly: ghost.netUsdMonthly,
       brutUsdMonthly: ghost.brutUsdMonthly,
       brutUsdHourly: ghost.brutUsdHourly,
+      rawInput: offer,
     })
   }
 
