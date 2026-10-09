@@ -21,7 +21,7 @@ const employeeSettings: CalcSettings = {
 
 describe('normalizeOffer', () => {
   describe('B2B mode', () => {
-    it('returns net input as-is (overhead is added back when computing gross)', () => {
+    it('returns net input as-is (net means take-home after overhead)', () => {
       const offer = { amount: 4000, currency: 'EUR' as const, type: 'net' as const, period: 'monthly' as const }
       expect(normalizeOffer(offer, settings, 'b2b')).toBe(4000)
     })
