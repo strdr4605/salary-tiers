@@ -1,11 +1,16 @@
 import { useState } from 'react'
-import type { Tier, TierComputed } from '../types'
+import type { CalcSettings, Mode, Tier, TierComputed } from '../types'
 import { formatEur, formatUsd } from '../utils/format'
+import { explain } from '../utils/explain'
+import { Tooltip } from './Tooltip'
 
+type DisplayKey = Exclude<keyof TierComputed, 'rawInput'>
 type Props = {
   tier: TierComputed
   isGhost?: boolean
-  visibleKeys: (keyof TierComputed)[]
+  visibleKeys: DisplayKey[]
+  settings: CalcSettings
+  mode: Mode
   onUpdate?: (id: string, partial: Partial<Omit<Tier, 'id'>>) => void
   onDelete?: (id: string) => void
   onSaveGhost?: () => void
@@ -14,7 +19,7 @@ type Props = {
 type ColType = 'label' | 'net' | 'gross' | 'annual' | 'hourly'
 
 type ColDef = {
-  key: keyof TierComputed
+  key: DisplayKey
   header: string
   fmt: (value: number | string, row: TierComputed) => string
   editable?: boolean
@@ -49,6 +54,8 @@ export function TierRow({
   tier,
   isGhost,
   visibleKeys,
+  settings,
+  mode,
   onUpdate,
   onDelete,
   onSaveGhost,
@@ -94,7 +101,9 @@ export function TierRow({
                 />
               ) : null
             ) : (
-              col.fmt(tier[col.key], tier)
+              <Tooltip text={explain(col.key, tier, settings, mode)}>
+                {col.fmt(tier[col.key], tier)}
+              </Tooltip>
             )}
           </td>
         )

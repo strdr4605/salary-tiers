@@ -3,8 +3,10 @@
 import { useState } from 'react'
 import type { Tier, Settings, Mode, TierComputed, GhostRow } from '../types'
 import { computeTierRow } from '../utils/calc'
+import { explain } from '../utils/explain'
 import { TierRow } from './TierRow'
 import { EmptyState } from './EmptyState'
+import { Tooltip } from './Tooltip'
 import { formatEur, formatUsd } from '../utils/format'
 
 type Props = {
@@ -37,8 +39,8 @@ const CELL_BG: Record<ColType, string> = {
 type SubTable = {
   title: string
   colType: ColType
-  eurKey: keyof TierComputed
-  usdKey: keyof TierComputed
+  eurKey: Exclude<keyof TierComputed, 'rawInput' | 'id' | 'label'>
+  usdKey: Exclude<keyof TierComputed, 'rawInput' | 'id' | 'label'>
 }
 
 const SUB_TABLES: SubTable[] = [
@@ -60,6 +62,8 @@ function MobileSubTable({
   title,
   colType,
   rows,
+  settings,
+  mode,
   onUpdateTier,
   onDeleteTier,
   onSaveGhost,
@@ -67,6 +71,8 @@ function MobileSubTable({
   title: string
   colType: ColType
   rows: TierComputed[]
+  settings: import('../types').CalcSettings
+  mode: Mode
   onUpdateTier?: (id: string, partial: Partial<Omit<Tier, 'id'>>) => void
   onDeleteTier?: (id: string) => void
   onSaveGhost?: () => void
@@ -90,7 +96,7 @@ function MobileSubTable({
     setEditingId(null)
   }
 
-  const getCellValue = (row: TierComputed, key: keyof TierComputed) => {
+  const getCellValue = (row: TierComputed, key: Exclude<keyof TierComputed, 'rawInput' | 'id' | 'label'>) => {
     switch (key) {
       case 'netEurMonthly':
         return formatEur(row.netEurMonthly)
@@ -156,13 +162,21 @@ function MobileSubTable({
                     className="w-20 rounded border border-gray-300 px-1 py-0.5 text-xs"
                   />
                 ) : eurKey ? (
-                  getCellValue(row, eurKey)
+                  <Tooltip text={explain(eurKey, row, settings, mode)}>
+                    {getCellValue(row, eurKey)}
+                  </Tooltip>
                 ) : (
                   ''
                 )}
               </td>
               <td className="px-2 py-1 text-sm">
-                {usdKey ? getCellValue(row, usdKey) : ''}
+                {usdKey ? (
+                  <Tooltip text={explain(usdKey, row, settings, mode)}>
+                    {getCellValue(row, usdKey)}
+                  </Tooltip>
+                ) : (
+                  ''
+                )}
               </td>
               <td className="px-2 py-1">
                 {row.id === 'ghost' && onSaveGhost ? (
@@ -228,6 +242,8 @@ export function TiersTable({
                 tier={row}
                 isGhost={row.id === 'ghost'}
                 visibleKeys={getDesktopVisibleKeys(mode)}
+                settings={settingsWithFx}
+                mode={mode}
                 onUpdate={row.id !== 'ghost' ? onUpdateTier : undefined}
                 onDelete={row.id !== 'ghost' ? onDeleteTier : undefined}
                 onSaveGhost={row.id === 'ghost' ? onSaveGhost : undefined}
@@ -244,6 +260,8 @@ export function TiersTable({
             title={st.title}
             colType={st.colType}
             rows={allRows}
+            settings={settingsWithFx}
+            mode={mode}
             onUpdateTier={onUpdateTier}
             onDeleteTier={onDeleteTier}
             onSaveGhost={onSaveGhost}
@@ -255,7 +273,7 @@ export function TiersTable({
 }
 
 function getDesktopVisibleKeys(mode: Mode) {
-  const keys: (keyof TierComputed)[] = ['label', 'netEurMonthly']
+  const keys: Array<Exclude<keyof TierComputed, 'rawInput'>> = ['label', 'netEurMonthly']
   if (mode === 'b2b') {
     keys.push('brutEurMonthly', 'brutEurHourly')
   }
